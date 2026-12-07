@@ -1,0 +1,37 @@
+#cloud-config
+# Deja en el disco un archivo con la fecha de arranque y lo actualiza cada
+# 10 minutos. Al restaurar una copia, su contenido dice a qué momento
+# corresponde: así se comprueba qué datos se recuperaron.
+write_files:
+  - path: /usr/local/bin/marca-de-datos
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      date -u +"%Y-%m-%dT%H:%M:%SZ $(hostname)" >> /var/lib/marca-de-datos.log
+
+  - path: /etc/systemd/system/marca-de-datos.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Escribe una marca de tiempo para comprobar las restauraciones
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/bin/marca-de-datos
+
+  - path: /etc/systemd/system/marca-de-datos.timer
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Marca de tiempo cada 10 minutos
+
+      [Timer]
+      OnBootSec=1min
+      OnUnitActiveSec=10min
+
+      [Install]
+      WantedBy=timers.target
+
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable --now marca-de-datos.timer
