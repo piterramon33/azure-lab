@@ -38,6 +38,11 @@ run "almacen_replicado_a_otra_region" {
     condition     = azurerm_recovery_services_vault.this.monitoring[0].alerts_for_all_job_failures_enabled
     error_message = "Una copia fallida debe generar una alerta."
   }
+
+  assert {
+    condition     = azurerm_recovery_services_vault.this.identity[0].type == "SystemAssigned"
+    error_message = "El almacén debe tener identidad administrada propia."
+  }
 }
 
 run "politica_de_retencion" {
@@ -89,6 +94,11 @@ run "region_de_recuperacion_preparada" {
   assert {
     condition     = azurerm_storage_account.staging.location == azurerm_resource_group.dr.location
     error_message = "La cuenta de paso debe estar en la región de recuperación."
+  }
+
+  assert {
+    condition     = length(regexall("^st[a-z0-9]{3,8}dr[0-9a-f]{8}$", azurerm_storage_account.staging.name)) == 1 && length(azurerm_storage_account.staging.name) <= 24
+    error_message = "El nombre de la cuenta debe ser válido en Azure: minúsculas y números, como máximo 24."
   }
 
   assert {

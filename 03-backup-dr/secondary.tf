@@ -53,6 +53,7 @@ resource "azurerm_storage_account" "staging" {
   # checkov:skip=CKV_AZURE_33: La cuenta no usa colas.
   # checkov:skip=CKV2_AZURE_21: Cuenta de paso sin lecturas de usuarios que registrar.
   # checkov:skip=CKV2_AZURE_38: Los datos son temporales: la copia buena está en el almacén.
+  # checkov:skip=CKV_AZURE_43: El analizador no puede calcular el nombre, que depende de la suscripción; su formato lo verifica la prueba region_de_recuperacion_preparada.
 
   name                     = "st${var.prefix}dr${local.suffix}"
   resource_group_name      = azurerm_resource_group.dr.name

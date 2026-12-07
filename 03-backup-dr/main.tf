@@ -130,6 +130,12 @@ resource "azurerm_recovery_services_vault" "this" {
 
   public_network_access_enabled = false
 
+  # Identidad propia del almacén, para usar claves de cifrado de Key Vault o
+  # puntos de conexión privados sin credenciales guardadas.
+  identity {
+    type = "SystemAssigned"
+  }
+
   monitoring {
     alerts_for_all_job_failures_enabled            = true
     alerts_for_critical_operation_failures_enabled = true
