@@ -72,11 +72,20 @@ de despliegue necesita una suscripción de Azure:
 ## Avisos de seguridad aceptados
 
 El análisis bloquea el pipeline ante cualquier hallazgo. Los que se aceptan
-por diseño llevan un comentario `checkov:skip` con el motivo, junto al recurso:
+por diseño llevan un comentario `checkov:skip` con el motivo, junto al
+recurso, y solo donde la comprobación de verdad fallaba. Para verlos todos:
 
-| Aviso | Recurso | Motivo |
-|---|---|---|
-| `CKV_AZURE_97` | Conjunto de escalado del proyecto 1 | El cifrado en el host exige registrar una característica en la suscripción |
-| `CKV_AZURE_119` | Interfaz de red de la VM web del proyecto 4 | La VM web es el punto de entrada público del laboratorio |
-| `CKV_AZURE_160` | NSG de la capa web del proyecto 4 | El laboratorio publica HTTP sin certificado |
-| `CKV_AZURE_249` | Credencial federada del proyecto 6 | El analizador no reconoce el formato con identificadores que GitHub emite; el sujeto exacto lo verifica una prueba |
+```bash
+git grep -n "checkov:skip"
+```
+
+Casi todos caen en tres grupos:
+
+- **Exigen un plan más caro:** Front Door Premium (origen privado), Azure
+  Firewall Premium (detección de intrusiones), Microsoft Defender (análisis
+  de imágenes).
+- **Exigen registrar una característica en la suscripción:** el cifrado en
+  el host de VM y nodos de AKS.
+- **El analizador no puede calcularlo:** nombres que dependen del ID de la
+  suscripción, o el formato de identidad que GitHub emite ahora. En esos
+  casos, una prueba de diseño comprueba el valor real.

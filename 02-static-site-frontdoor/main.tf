@@ -27,7 +27,6 @@ resource "azurerm_storage_account" "site" {
   # checkov:skip=CKV2_AZURE_33: Mismo motivo: un punto de conexión privado exige Front Door Premium.
   # checkov:skip=CKV2_AZURE_1: Cifrado con claves gestionadas por Microsoft; claves propias exigirían un Key Vault que este proyecto no necesita.
   # checkov:skip=CKV_AZURE_33: La cuenta no usa colas.
-  # checkov:skip=CKV2_AZURE_21: El registro de lecturas lo hace Front Door, que es por donde entra el tráfico.
   # checkov:skip=CKV_AZURE_43: El analizador no puede calcular el nombre, que depende de la suscripción; su formato lo verifica la prueba almacenamiento_endurecido.
 
   name                     = "st${var.prefix}${local.suffix}"
@@ -182,8 +181,6 @@ resource "azurerm_cdn_frontdoor_route" "site" {
 # Firewall de aplicaciones web. El plan Standard admite reglas propias; los
 # conjuntos de reglas administrados por Microsoft exigen el plan Premium.
 resource "azurerm_cdn_frontdoor_firewall_policy" "this" {
-  # checkov:skip=CKV_AZURE_221: Mismo motivo que arriba: los conjuntos de reglas administrados (entre ellos Log4j) exigen Front Door Premium. Un sitio estático no ejecuta código del servidor.
-
   name                              = "waf${var.prefix}"
   resource_group_name               = azurerm_resource_group.this.name
   sku_name                          = azurerm_cdn_frontdoor_profile.this.sku_name

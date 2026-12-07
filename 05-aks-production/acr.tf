@@ -10,6 +10,7 @@ resource "azurerm_container_registry" "this" {
   # checkov:skip=CKV_AZURE_165: Un registro en una sola región; la réplica a otra región se añade junto con un segundo clúster.
   # checkov:skip=CKV_AZURE_163: El análisis de vulnerabilidades de imágenes lo hace Microsoft Defender for Containers, de pago por nodo.
   # checkov:skip=CKV_AZURE_166: La cuarentena bloquea toda imagen hasta que un analizador la apruebe; sin Defender, ninguna saldría.
+  # checkov:skip=CKV_AZURE_164: El proveedor (versión 5) ya no ofrece la confianza de contenido de Docker; las imágenes se firman con Notation, fuera de Terraform.
 
   name                = "acr${var.prefix}${local.suffix}"
   location            = azurerm_resource_group.this.location
