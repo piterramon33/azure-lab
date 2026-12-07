@@ -1,0 +1,92 @@
+name: Sitio estático
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "02-static-site-frontdoor/site/**"
+      - ".github/workflows/static-site.yml"
+  pull_request:
+    paths:
+      - "02-static-site-frontdoor/site/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: static-site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Revisar el sitio
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: 02-static-site-frontdoor/site
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Comprobar los documentos que sirve el sitio
+        run: |
+          test -f index.html
+          test -f 404.html
+
+      # La política de seguridad de contenido de Front Door bloquea estilos y
+      # scripts en línea: si aparecieran, el sitio se vería roto en Azure.
+      - name: Comprobar que nada choca con la política de contenido
+        run: |
+          if grep -nE '<script|<style|style=' *.html; then
+            echo "::error::La política de seguridad de contenido bloquearía estilos o scripts en línea."
+            exit 1
+          fi
+
+  # Publica solo cuando existe la infraestructura del proyecto 2 y sus datos
+  # están en las variables del repositorio. Sin ellas, el trabajo se omite.
+  deploy:
+    name: Publicar en Azure
+    needs: check
+    if: >-
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/main' &&
+      vars.AZURE_SUBSCRIPTION_ID != '' &&
+      vars.STATIC_SITE_STORAGE_ACCOUNT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      STORAGE_ACCOUNT: ${{ vars.STATIC_SITE_STORAGE_ACCOUNT }}
+      RESOURCE_GROUP: ${{ vars.STATIC_SITE_RESOURCE_GROUP }}
+      FRONTDOOR_PROFILE: ${{ vars.STATIC_SITE_FRONTDOOR_PROFILE }}
+      FRONTDOOR_ENDPOINT: ${{ vars.STATIC_SITE_FRONTDOOR_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Iniciar sesión con la identidad federada
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Con Entra ID: la cuenta no admite claves compartidas.
+      - name: Subir los archivos
+        run: |
+          az storage blob upload-batch \
+            --auth-mode login \
+            --account-name "$STORAGE_ACCOUNT" \
+            --destination '$web' \
+            --source 02-static-site-frontdoor/site \
+            --overwrite
+
+      - name: Vaciar la caché de Front Door
+        run: |
+          az afd endpoint purge \
+            --resource-group "$RESOURCE_GROUP" \
+            --profile-name "$FRONTDOOR_PROFILE" \
+            --endpoint-name "$FRONTDOOR_ENDPOINT" \
+            --content-paths '/*'
