@@ -16,6 +16,8 @@ resource "azurerm_public_ip" "firewall" {
 }
 
 resource "azurerm_firewall_policy" "this" {
+  # checkov:skip=CKV_AZURE_220: La detección y prevención de intrusiones (IDPS) solo existe en Azure Firewall Premium, con un coste base mucho mayor.
+
   count = var.enable_firewall ? 1 : 0
 
   name                = "afwp-${var.prefix}"
@@ -90,7 +92,6 @@ resource "azurerm_firewall_policy_rule_collection_group" "this" {
 
 resource "azurerm_firewall" "this" {
   # checkov:skip=CKV_AZURE_216: La inteligencia de amenazas en modo Deny está en la directiva del firewall, que es donde Azure la aplica cuando hay directiva.
-  # checkov:skip=CKV_AZURE_219: La detección de intrusiones (IDPS) exige Azure Firewall Premium.
 
   count = var.enable_firewall ? 1 : 0
 
