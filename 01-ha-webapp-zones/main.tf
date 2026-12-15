@@ -7,6 +7,15 @@ locals {
   }, var.tags)
 }
 
+# Los tamaños de la serie p (por ejemplo Standard_D1pls_v7) son ARM y solo
+# arrancan con una imagen ARM; con la x64, Azure rechaza el despliegue.
+check "imagen_coincide_con_arquitectura" {
+  assert {
+    condition     = can(regex("^Standard_[A-Za-z]+[0-9]+[a-z]*p[a-z]*_", var.vm_size)) == (var.image_sku == "server-arm64")
+    error_message = "El tamaño ${var.vm_size} y la imagen ${var.image_sku} no son de la misma arquitectura (ARM o x64)."
+  }
+}
+
 resource "azurerm_resource_group" "this" {
   name     = "rg-${var.prefix}"
   location = var.location
@@ -166,7 +175,7 @@ resource "azurerm_linux_virtual_machine_scale_set" "web" {
   source_image_reference {
     publisher = "Canonical"
     offer     = "ubuntu-24_04-lts"
-    sku       = "server"
+    sku       = var.image_sku
     version   = "latest"
   }
 

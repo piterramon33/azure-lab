@@ -100,6 +100,33 @@ run "rechaza_una_sola_zona" {
   ]
 }
 
+run "vm_arm_con_imagen_arm" {
+  command = plan
+
+  variables {
+    vm_size   = "Standard_D1pls_v7"
+    image_sku = "server-arm64"
+  }
+
+  assert {
+    condition     = azurerm_linux_virtual_machine_scale_set.web.source_image_reference[0].sku == "server-arm64"
+    error_message = "Un tamaño ARM debe usar la imagen ARM."
+  }
+}
+
+run "avisa_arquitectura_cruzada" {
+  command = plan
+
+  variables {
+    vm_size   = "Standard_D1pls_v7"
+    image_sku = "server"
+  }
+
+  expect_failures = [
+    check.imagen_coincide_con_arquitectura,
+  ]
+}
+
 run "rechaza_prefijo_invalido" {
   command = plan
 

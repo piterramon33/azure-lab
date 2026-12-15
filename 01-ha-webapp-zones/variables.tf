@@ -49,6 +49,17 @@ variable "vm_size" {
   default     = "Standard_B1s"
 }
 
+variable "image_sku" {
+  description = "Imagen de Ubuntu 24.04: server (x64) o server-arm64 (para tamaños ARM, los de la serie p como Standard_D1pls_v7)."
+  type        = string
+  default     = "server"
+
+  validation {
+    condition     = contains(["server", "server-arm64"], var.image_sku)
+    error_message = "Valores admitidos: server o server-arm64."
+  }
+}
+
 variable "admin_username" {
   description = "Usuario administrador de las VM."
   type        = string

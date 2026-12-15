@@ -59,6 +59,20 @@ Cada VM ejecuta una app mínima que responde con la zona en la que está.
 Para cambiar región, tamaño o número de instancias, pasa variables:
 `terraform plan -var location=westeurope -var vm_size=Standard_B2s`.
 
+### Cuentas gratuitas de Azure
+
+En una cuenta gratuita, Azure puede no ofrecer `Standard_B1s` ni los demás
+tamaños de 1 vCPU x64 (`NotAvailableForSubscription`), y la cuota es de 4
+vCPU. Un tamaño ARM de 1 vCPU sí suele estar disponible; necesita la imagen
+ARM de Ubuntu:
+
+```bash
+terraform plan -out main.tfplan -var vm_size=Standard_D1pls_v7 -var image_sku=server-arm64
+```
+
+Cuesta unas cuatro veces más por hora que `Standard_B1s`. Si combinas un
+tamaño ARM con la imagen x64, Terraform avisa antes de desplegar.
+
 ## Probar que funciona
 
 Las VM tardan uno o dos minutos en responder después del `apply`.
