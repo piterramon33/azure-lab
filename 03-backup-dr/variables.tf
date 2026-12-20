@@ -28,9 +28,15 @@ variable "secondary_location" {
 }
 
 variable "vm_size" {
-  description = "Tamaño de la VM protegida."
+  description = "Tamaño de la VM protegida. Azure Backup solo protege VM de al menos 2 núcleos y 1 GB de RAM."
   type        = string
-  default     = "Standard_B1s"
+  default     = "Standard_B2ats_v2"
+
+  validation {
+    # Los tamaños de 1 núcleo llevan un 1 justo tras la familia: B1s, B1ms, A1_v2, D1pls_v7...
+    condition     = !can(regex("^Standard_[A-Za-z]+1[a-z]*(_|$)", var.vm_size))
+    error_message = "Azure Backup no protege VM de 1 núcleo: elige un tamaño de 2 núcleos o más (por ejemplo Standard_B2ats_v2 o Standard_D2als_v7)."
+  }
 }
 
 variable "admin_username" {

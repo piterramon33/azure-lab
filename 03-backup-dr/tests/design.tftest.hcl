@@ -124,6 +124,31 @@ run "rechaza_la_misma_region" {
   ]
 }
 
+run "rechaza_vm_de_un_nucleo" {
+  command = plan
+
+  variables {
+    vm_size = "Standard_B1s"
+  }
+
+  expect_failures = [
+    var.vm_size,
+  ]
+}
+
+run "acepta_vm_de_dos_nucleos" {
+  command = plan
+
+  variables {
+    vm_size = "Standard_D2als_v7"
+  }
+
+  assert {
+    condition     = azurerm_linux_virtual_machine.app.size == "Standard_D2als_v7"
+    error_message = "Debe aceptar un tamaño de 2 núcleos."
+  }
+}
+
 run "rechaza_retencion_demasiado_corta" {
   command = plan
 

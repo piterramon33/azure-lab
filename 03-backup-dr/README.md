@@ -8,7 +8,7 @@ región pareja, donde ya esperan una red y una cuenta de almacenamiento de paso.
 
 | Región | Recurso | Para qué |
 |---|---|---|
-| Principal (East US 2) | VM Linux sin IP pública | La carga de trabajo que se protege |
+| Principal (East US 2) | VM Linux sin IP pública, de 2 núcleos | La carga de trabajo que se protege |
 | Principal | Almacén de Recovery Services | Guarda las copias, replicadas a la región pareja |
 | Principal | Política de copia diaria | Retención de 14 diarias, 8 semanales y 12 mensuales |
 | Secundaria (Central US) | Red y subred de restauración | Donde se conecta la VM restaurada |
@@ -52,6 +52,20 @@ terraform apply main.tfplan
 Las regiones deben ser pareja la una de la otra, que es adonde Azure replica
 el almacén. Para cambiarlas: `-var primary_location=westeurope -var
 secondary_location=northeurope`.
+
+### Tamaño de la VM
+
+Azure Backup solo protege VM de al menos 2 núcleos y 1 GB de RAM, así que
+el código rechaza los tamaños de 1 núcleo. El predeterminado es
+`Standard_B2ats_v2`. Si la suscripción no lo ofrece (pasa en las cuentas
+gratuitas), usa otro de 2 núcleos x64:
+
+```bash
+terraform plan -out main.tfplan -var vm_size=Standard_D2als_v7
+```
+
+Para ahorrar, la VM se puede apagar (desasignar) después de la primera
+copia: las copias y la restauración siguen funcionando.
 
 ## Simulacro de recuperación
 
