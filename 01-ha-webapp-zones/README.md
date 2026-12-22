@@ -105,6 +105,15 @@ Las VM y la IP pública cuestan dinero mientras existan:
 terraform destroy
 ```
 
+## Estado
+
+Código validado y probado con un proveedor de Azure simulado, y desplegado
+en una suscripción gratuita en diciembre de 2026 con VM ARM de 1 vCPU. Las
+VM de las zonas 1 y 3 arrancaron; la de la zona 2 falló porque Azure no
+tenía capacidad en ella (`ZonalAllocationFailed`). La prueba de caída pasó:
+con la VM de la zona 1 apagada, todas las peticiones siguientes las
+respondió la zona 3 sin errores. Después se destruyó para no gastar.
+
 ## Notas
 
 - El estado de Terraform es local y contiene la clave SSH generada. Está

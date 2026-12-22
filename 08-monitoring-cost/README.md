@@ -81,5 +81,12 @@ terraform destroy
 
 ## Estado
 
-Código validado y probado con un proveedor de Azure simulado. No se ha
-desplegado: hace falta una suscripción.
+Código validado y probado con un proveedor de Azure simulado, y desplegado
+en una suscripción gratuita en diciembre de 2026: el área de trabajo, el
+grupo de acciones, las alertas, la configuración de diagnóstico y el
+presupuesto mensual de 20 USD quedaron creados y comprobados en Azure.
+
+Durante el despliegue, las peticiones de escritura se cortaban por HTTP/2
+("connection may have been reset"). Forzar HTTP/1.1 en el proveedor
+(`GODEBUG=http2client=0`) lo resolvió. El recurso que quedó a medias se
+recuperó con `terraform untaint` en lugar de recrearlo.

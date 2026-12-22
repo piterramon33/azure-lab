@@ -115,5 +115,11 @@ puede retrasar la eliminación del almacén.
 
 ## Estado
 
-Código validado y probado con un proveedor de Azure simulado. No se ha
-desplegado: hace falta una suscripción.
+Código validado y probado con un proveedor de Azure simulado. El plan real
+contra una suscripción gratuita salió limpio (16 recursos nuevos), pero el
+despliegue no llegó a hacerse: la prueba gratuita de 30 días terminó y Azure
+deshabilitó la suscripción (`ReadOnlyDisabledSubscription`).
+
+Antes de eso, el plan descubrió un fallo de diseño: el tamaño original
+(`Standard_B1s`, 1 núcleo) no se puede proteger con Azure Backup. Ahora el
+código rechaza los tamaños de 1 núcleo.
