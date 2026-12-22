@@ -33,6 +33,21 @@ que permite una cuenta gratuita).
 "Pruebas simuladas" significa que el diseño se comprueba con `terraform test`
 y un proveedor simulado, sin crear recursos.
 
+## Problemas reales y cómo se resolvieron
+
+Lo que salió al desplegar en una suscripción gratuita de verdad, y que las
+pruebas simuladas no podían ver:
+
+| Problema | Causa | Solución |
+|---|---|---|
+| `NotAvailableForSubscription` al crear las VM del proyecto 1 | La cuenta gratuita no ofrece ningún tamaño x64 de 1 vCPU (B1s, B1ms, B1ls, A1_v2) en seis regiones de EE. UU. | Tamaño ARM `Standard_D1pls_v7` con la imagen ARM de Ubuntu; variable `image_sku` y una comprobación que avisa si se mezcla ARM con la imagen x64 |
+| `ZonalAllocationFailed` en la zona 2 | Azure no tenía capacidad en esa zona en ese momento | Ninguna en el código: es justo el fallo para el que existe el diseño en 3 zonas. Con dos zonas el servicio siguió respondiendo, y la prueba de caída pasó |
+| El proyecto 3 no podía proteger su VM | Azure Backup solo protege VM de al menos 2 núcleos y 1 GB de RAM; el tamaño original tenía 1 | Validación que rechaza los tamaños de 1 núcleo, con dos pruebas nuevas. Se detectó leyendo la matriz de soporte antes de aplicar |
+| Las escrituras a Azure se cortaban ("connection may have been reset") | Conexiones HTTP/2 reiniciadas en la red local; las lecturas sí funcionaban | Forzar HTTP/1.1 en el proveedor con `GODEBUG=http2client=0` |
+| Un apply cortado dejó un recurso creado y marcado para recrear | Terraform no supo si la creación había terminado | Comprobar el recurso en Azure y usar `terraform untaint` en lugar de recrearlo (o `terraform import` si faltaba en el estado) |
+| "timeout while waiting for plugin to start" | El proveedor de Azure (unos 280 MB) tardaba más de 60 s en arrancar en un equipo sobrecargado | Arrancar el proveedor aparte y conectar Terraform con `TF_REATTACH_PROVIDERS` |
+| `ReadOnlyDisabledSubscription` al aplicar el proyecto 3 | La prueba gratuita de 30 días terminó | Ninguna sin pagar. Los planes y las pruebas de diseño siguen funcionando, porque no dependen de la suscripción |
+
 ## Cómo encajan
 
 ```text
