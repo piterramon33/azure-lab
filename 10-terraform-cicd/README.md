@@ -14,6 +14,8 @@ porque GitHub solo ejecuta los workflows que están en esa carpeta de la raíz.
 | Buscar proyectos | Lista las carpetas que tienen un `providers.tf` | Bloquea |
 | Validar y probar | Por cada proyecto: `init`, `validate` y `terraform test` | Bloquea |
 | Análisis de seguridad | `checkov` sobre todo el código | Bloquea |
+| Buenas prácticas | `tflint` con las reglas recomendadas, en todos los proyectos | Bloquea |
+| Búsqueda de secretos | `gitleaks` sobre todo el historial de git | Bloquea |
 | Inicio de sesión sin secretos | Que el pipeline entra al directorio de Entra ID con la identidad federada del [proyecto 6](../06-entra-id-pim/README.md) | Bloquea |
 
 Se ejecuta en cada push a `main`, en cada pull request y a mano desde la

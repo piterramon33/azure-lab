@@ -99,6 +99,37 @@ jobs:
       - name: Analizar el código de Terraform
         run: checkov --directory . --framework terraform --compact
 
+  # Errores que terraform validate no ve: variables sin tipo, declaraciones
+  # sin usar, versiones sin fijar...
+  lint:
+    name: Buenas prácticas (tflint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instalar tflint
+        run: curl -sSfL https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh | bash
+
+      - name: Revisar todos los proyectos
+        run: tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
+
+  # Busca contraseñas, claves y tokens en todo el historial de git, no solo
+  # en el último cambio: un secreto borrado sigue en los commits antiguos.
+  secrets:
+    name: Búsqueda de secretos (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Buscar secretos en el historial
+        run: >
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo"
+          ghcr.io/gitleaks/gitleaks:latest git /repo --redact --verbose
+
   # Comprueba que el pipeline puede entrar al directorio de Entra ID sin
   # ningún secreto: GitHub emite un token de identidad de corta duración y el
   # directorio lo acepta por la credencial federada del proyecto 6.

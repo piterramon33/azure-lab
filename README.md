@@ -1,5 +1,11 @@
 # Laboratorio de Azure con Terraform
 
+[![Terraform CI](https://github.com/piterramon33/azure-lab/actions/workflows/terraform-ci.yml/badge.svg)](https://github.com/piterramon33/azure-lab/actions/workflows/terraform-ci.yml)
+![Terraform](https://img.shields.io/badge/Terraform-1.17-7B42BC?logo=terraform)
+![azurerm](https://img.shields.io/badge/azurerm-5.14-0078D4?logo=microsoftazure)
+
+[English version](README.en.md)
+
 Diez proyectos de infraestructura en Azure, cada uno en su carpeta y escrito
 con Terraform.
 
