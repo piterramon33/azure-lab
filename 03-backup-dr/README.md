@@ -4,6 +4,23 @@ Una VM en la región principal con copias diarias en un almacén de Recovery
 Services geo-replicado. Si la región principal cae, la VM se restaura en la
 región pareja, donde ya esperan una red y una cuenta de almacenamiento de paso.
 
+## Arquitectura
+
+```mermaid
+flowchart LR
+  subgraph prim["Región principal"]
+    vm["VM de la aplicación<br/>subred snet-app con NSG"]
+    rsv["Almacén de Recovery Services<br/>geo-redundante"]
+    vm -->|"copia diaria"| rsv
+  end
+  subgraph dr["Región secundaria"]
+    stg["Cuenta de almacenamiento<br/>de staging"]
+    rest["VNet de recuperación<br/>subred snet-restore con NSG"]
+  end
+  rsv -->|"restauración entre regiones"| stg
+  stg -->|"VM restaurada"| rest
+```
+
 ## Qué se crea
 
 | Región | Recurso | Para qué |

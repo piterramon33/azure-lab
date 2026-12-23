@@ -6,6 +6,17 @@ administración se activa solo cuando hace falta (PIM).
 
 Este proyecto no necesita suscripción de Azure: trabaja sobre el directorio.
 
+## Arquitectura
+
+```mermaid
+flowchart LR
+  gh["GitHub Actions<br/>rama main"] -->|"token OIDC"| fed["Credencial federada"]
+  fed --> app["Aplicación github<br/>y su service principal"]
+  app -->|"miembro"| dep["Grupo de despliegue"]
+  admin(["Administrador"]) -->|"miembro"| priv["Grupo privilegiado<br/>asignable a roles"]
+  priv -->|"asignación elegible con PIM:<br/>se activa solo cuando hace falta"| role["Rol de directorio"]
+```
+
 ## Qué se crea
 
 | Recurso | Para qué | Licencia |

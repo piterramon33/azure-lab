@@ -4,6 +4,17 @@ Un sitio estático guardado en Azure Storage y servido al mundo por Azure Front
 Door, con HTTPS obligatorio, firewall y cabeceras de seguridad. GitHub Actions
 lo publica en cada cambio, sin contraseñas.
 
+## Arquitectura
+
+```mermaid
+flowchart LR
+  user(["Visitante"]) -->|"HTTPS"| afd["Azure Front Door Standard<br/>cabeceras de seguridad"]
+  waf["Política WAF<br/>límite de peticiones por IP"] -.- afd
+  afd --> st["Cuenta de almacenamiento<br/>sitio estático"]
+  gh["GitHub Actions"] -->|"sube los archivos"| st
+  gh -->|"purga la caché"| afd
+```
+
 ## Qué se crea
 
 | Recurso | Para qué |

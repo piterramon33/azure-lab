@@ -4,6 +4,22 @@ La vigilancia básica de una suscripción: toda su actividad registrada en un
 solo sitio, alertas cuando algo se rompe o alguien toca permisos, y avisos
 antes de que la factura se pase del presupuesto.
 
+## Arquitectura
+
+```mermaid
+flowchart LR
+  act["Registro de actividad<br/>de la suscripción"] -->|"configuración de diagnóstico"| law["Log Analytics"]
+  act --> alerts["Alertas del registro de actividad:<br/>estado del servicio y de los recursos,<br/>asignación de roles, borrado de grupos"]
+  cpu["Alerta de métrica<br/>CPU de las VM"]
+  budget["Presupuesto mensual<br/>20 USD"]
+  anomaly["Alerta de anomalía<br/>de costos"]
+  alerts --> ag["Grupo de acciones ops"]
+  cpu --> ag
+  budget --> ag
+  ag -->|"correo"| ops(["Operaciones"])
+  anomaly -->|"correo"| ops
+```
+
 ## Qué se crea
 
 | Recurso | Para qué |

@@ -6,6 +6,20 @@ repositorio en cada cambio, sin necesitar una suscripción de Azure.
 El archivo está en [`.github/workflows/terraform-ci.yml`](../.github/workflows/terraform-ci.yml),
 porque GitHub solo ejecuta los workflows que están en esa carpeta de la raíz.
 
+## Arquitectura
+
+```mermaid
+flowchart LR
+  ev(["push a main o pull request"]) --> fmt["Formato<br/>terraform fmt"]
+  ev --> disc["Buscar proyectos"]
+  disc --> test["Validar y probar<br/>un trabajo por proyecto"]
+  ev --> sec["Seguridad<br/>checkov"]
+  ev --> lint["Buenas prácticas<br/>tflint"]
+  ev --> leaks["Secretos<br/>gitleaks"]
+  ev -->|"solo en main"| oidc["Inicio de sesión OIDC"]
+  oidc -->|"credencial federada del proyecto 6"| entra["Entra ID"]
+```
+
 ## Qué hace
 
 | Trabajo | Qué comprueba | Si falla |

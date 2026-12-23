@@ -5,6 +5,23 @@ zonas de disponibilidad de una región, detrás de un balanceador con IP
 redundante entre zonas. Si se cae una zona entera, las otras dos siguen
 atendiendo.
 
+## Arquitectura
+
+```mermaid
+flowchart LR
+  user(["Usuario"]) -->|"HTTP 80"| pip["IP pública"]
+  pip --> lb["Load Balancer Standard<br/>sonda de salud HTTP"]
+  subgraph vnet["VNet · subred snet-web con NSG"]
+    subgraph vmss["Conjunto de escalado de VM"]
+      z1["VM · zona 1"]
+      z2["VM · zona 2"]
+      z3["VM · zona 3"]
+    end
+  end
+  lb --> z1 & z2 & z3
+  lb -.->|"regla de salida"| inet(["Internet"])
+```
+
 ## Qué se crea
 
 | Recurso | Para qué |

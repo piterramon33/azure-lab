@@ -5,18 +5,24 @@ hub concentra lo compartido (la pasarela VPN y el firewall); cada carga de
 trabajo vive en su propio spoke, y todo el tráfico entre spokes, hacia el
 centro de datos local y hacia Internet pasa por el firewall.
 
-```text
-                 Centro de datos local (simulado)
-                 192.168.0.0/16 · Central US
-                              │
-                     túnel IPsec (IKEv2)
-                              │
-        ┌──────────── Hub 10.100.0.0/16 · East US 2 ────────────┐
-        │  Pasarela VPN       Azure Firewall      Servicios       │
-        └───────────┬──────────────────────────────┬───────────┘
-              emparejamiento                 emparejamiento
-                    │                              │
-          Spoke app 10.101.0.0/16       Spoke data 10.102.0.0/16
+## Arquitectura
+
+```mermaid
+flowchart TB
+  onprem["Centro de datos local simulado<br/>192.168.0.0/16 · Central US<br/>con su pasarela VPN"]
+  subgraph hub["Hub 10.100.0.0/16 · East US 2"]
+    vpn["Pasarela VPN"]
+    fw["Azure Firewall"]
+    shared["Servicios compartidos"]
+  end
+  app["Spoke app<br/>10.101.0.0/16"]
+  data["Spoke data<br/>10.102.0.0/16"]
+  onprem <-->|"túnel IPsec IKEv2"| vpn
+  hub <-->|"emparejamiento"| app
+  hub <-->|"emparejamiento"| data
+  app -.->|"todo su tráfico"| fw
+  data -.->|"todo su tráfico"| fw
+  vpn -.->|"tráfico hacia los spokes"| fw
 ```
 
 ## Qué se crea

@@ -4,6 +4,28 @@ Una red virtual con una capa web pública y una capa de datos privada. Cada
 capa tiene su propio grupo de seguridad de red (NSG), y la administración de
 las máquinas se hace solo a través de Azure Bastion, sin abrir SSH a Internet.
 
+## Arquitectura
+
+```mermaid
+flowchart LR
+  user(["Usuario"]) -->|"HTTP 80"| web
+  admin(["Administrador"]) -->|"HTTPS desde el portal"| bas
+  subgraph vnet["VNet"]
+    subgraph sweb["snet-web · NSG"]
+      web["VM web<br/>con IP pública"]
+    end
+    subgraph sdata["snet-data · NSG"]
+      db["VM de base de datos<br/>sin IP pública"]
+    end
+    subgraph sbas["AzureBastionSubnet · NSG"]
+      bas["Azure Bastion"]
+    end
+  end
+  web -->|"solo el puerto de la base de datos"| db
+  bas -->|"SSH 22"| web
+  bas -->|"SSH 22"| db
+```
+
 ## Qué se crea
 
 | Recurso | Para qué |

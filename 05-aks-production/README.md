@@ -5,6 +5,26 @@ privada, solo identidades de Entra ID, nodos repartidos en tres zonas con
 autoescalado, actualizaciones automáticas en ventanas de mantenimiento y un
 registro de contenedores privado.
 
+## Arquitectura
+
+```mermaid
+flowchart LR
+  admins(["Grupo de administradores<br/>de Entra ID"]) -->|"kubectl con Entra ID"| aks
+  subgraph vnet["VNet"]
+    subgraph nodes["snet-nodes"]
+      aks["AKS<br/>pool de sistema + pool de aplicaciones"]
+    end
+    subgraph pes["snet-private-endpoints"]
+      pe["Punto de conexión privado"]
+    end
+  end
+  aks -->|"AcrPull por la red privada"| pe
+  pe --> acr["Azure Container Registry"]
+  dns["Zona DNS privada"] -.- pe
+  aks -->|"registros y métricas"| law["Log Analytics"]
+  ids["Identidades administradas<br/>plano de control y kubelet"] -.- aks
+```
+
 ## Qué se crea
 
 | Pieza | Configuración |

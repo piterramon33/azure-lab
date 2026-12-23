@@ -8,6 +8,24 @@ reglas desde el primer día, solo por colocarla en su grupo.
 Es una versión reducida de la landing zone de Microsoft (Cloud Adoption
 Framework): misma estructura, menos directivas.
 
+## Arquitectura
+
+Dónde se aplica cada directiva:
+
+```mermaid
+flowchart TB
+  root["alz<br/>solo regiones permitidas · etiqueta obligatoria<br/>auditar discos no administrados"]
+  root --> plat["alz-platform"]
+  root --> lz["alz-landingzones<br/>almacenamiento solo por HTTPS"]
+  root --> sb["alz-sandbox<br/>sin redes híbridas"]
+  root --> dec["alz-decommissioned<br/>sin cómputo nuevo"]
+  plat --> mgmt["alz-management"]
+  plat --> conn["alz-connectivity"]
+  plat --> idn["alz-identity"]
+  lz --> corp["alz-corp<br/>sin IP públicas"]
+  lz --> online["alz-online"]
+```
+
 ## Jerarquía
 
 ```text
