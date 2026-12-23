@@ -109,7 +109,11 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Instalar tflint
-        run: curl -sSfL https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh | bash
+        run: |
+          curl -sSfL -o /tmp/tflint.zip https://github.com/terraform-linters/tflint/releases/latest/download/tflint_linux_amd64.zip
+          unzip -q /tmp/tflint.zip -d "$RUNNER_TEMP/tflint"
+          echo "$RUNNER_TEMP/tflint" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/tflint/tflint" --version
 
       - name: Revisar todos los proyectos
         run: tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
