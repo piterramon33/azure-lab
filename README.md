@@ -39,6 +39,29 @@ que permite una cuenta gratuita).
 "Pruebas simuladas" significa que el diseño se comprueba con `terraform test`
 y un proveedor simulado, sin crear recursos.
 
+## Costo mensual estimado
+
+Lo que costaría cada proyecto encendido todo el mes (730 horas) con sus
+valores por defecto, en East US 2 y con precios de pago por uso. No incluye
+el tráfico ni los datos que se guarden, que dependen del uso.
+
+| # | Costo al mes | De dónde sale |
+|---|---:|---|
+| 1 | ~49 USD | 3 VM B1s (23), balanceador Standard (18), IP pública (4), 3 discos (5). Con las VM ARM que se usaron en la prueba gratuita, ~121 |
+| 2 | ~35 USD | Tarifa base de Front Door Standard; el almacenamiento del sitio es casi gratis |
+| 3 | ~18 USD | VM B2ats_v2 (7), disco (2), protección de Azure Backup (10), más lo que ocupen las copias |
+| 4 | ~164 USD | Azure Bastion Basic (139), 2 VM B1s (15), 2 IP públicas (7), 2 discos (3) |
+| 5 | ~942 USD | 3 nodos D4ds_v5 (495), 3 nodos D2ds_v5 (247), plano de control Standard (73), discos de los nodos (54), registro Premium (51), balanceador e IP (22), más un punto de conexión privado y los registros |
+| 6 | 0 USD | Entra ID no cobra por grupos ni aplicaciones. PIM necesita licencias P2 aparte |
+| 7 | ~1230 USD | Azure Firewall Standard (913), 2 pasarelas VPN VpnGw1AZ (307), 3 IP públicas (11) |
+| 8 | ~0 USD | Las alertas del registro de actividad, el presupuesto y la alerta de anomalías no se cobran; Log Analytics cobra 2,76 USD por GB y el tope diario de 1 GB limita el gasto a unos 70 USD |
+| 9 | 0 USD | Los grupos de administración y las directivas no se cobran |
+| 10 | 0 USD | Corre en GitHub Actions |
+
+Precios de la [API pública de precios de Azure](https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices),
+consultada el 24 de diciembre de 2026. Por eso los proyectos más caros se
+crean, se prueban y se destruyen el mismo día.
+
 ## Problemas reales y cómo se resolvieron
 
 Lo que salió al desplegar en una suscripción gratuita de verdad, y que las

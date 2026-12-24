@@ -40,6 +40,29 @@ allows).
 "Mocked tests" means the design is checked with `terraform test` and a mock
 provider, without creating any resources.
 
+## Estimated monthly cost
+
+What each project would cost running for a whole month (730 hours) with its
+default values, in East US 2 at pay-as-you-go prices. Traffic and stored data
+are not included, because they depend on usage.
+
+| # | Cost per month | Where it comes from |
+|---|---:|---|
+| 1 | ~49 USD | 3 B1s VMs (23), Standard load balancer (18), public IP (4), 3 disks (5). With the ARM VMs used on the free trial, ~121 |
+| 2 | ~35 USD | Front Door Standard base fee; the site's storage is almost free |
+| 3 | ~18 USD | B2ats_v2 VM (7), disk (2), Azure Backup protection (10), plus the space the backups take |
+| 4 | ~164 USD | Azure Bastion Basic (139), 2 B1s VMs (15), 2 public IPs (7), 2 disks (3) |
+| 5 | ~942 USD | 3 D4ds_v5 nodes (495), 3 D2ds_v5 nodes (247), Standard control plane (73), node disks (54), Premium registry (51), load balancer and IP (22), plus a private endpoint and the logs |
+| 6 | 0 USD | Entra ID does not charge for groups or applications. PIM needs P2 licences on top |
+| 7 | ~1230 USD | Azure Firewall Standard (913), 2 VpnGw1AZ VPN gateways (307), 3 public IPs (11) |
+| 8 | ~0 USD | Activity-log alerts, the budget and the anomaly alert are free; Log Analytics charges 2.76 USD per GB and the 1 GB daily cap limits spend to about 70 USD |
+| 9 | 0 USD | Management groups and policies are free |
+| 10 | 0 USD | Runs on GitHub Actions |
+
+Prices from the [public Azure retail prices API](https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices),
+queried on 24 December 2026. That is why the most expensive projects are
+created, tested and destroyed on the same day.
+
 ## Real problems and how they were solved
 
 What came up when deploying to a real free subscription, which the mocked
