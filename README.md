@@ -78,9 +78,23 @@ pruebas simuladas no podían ver:
 - Terraform 1.9 o superior.
 - Azure CLI y una suscripción, solo para desplegar.
 
-## Comprobar un proyecto sin Azure
+## Comprobar sin Azure
 
-Dentro de la carpeta del proyecto:
+Todo el repositorio con un comando, desde la raíz (en Windows, desde Git
+Bash). Pasa lo mismo que el pipeline de GitHub; tflint, checkov y gitleaks
+solo si están instalados:
+
+```bash
+./scripts/check.sh
+```
+
+Solo algunos proyectos:
+
+```bash
+./scripts/check.sh 03-backup-dr 08-monitoring-cost
+```
+
+O a mano, dentro de la carpeta de un proyecto:
 
 ```bash
 terraform init -backend=false
@@ -102,3 +116,9 @@ terraform test
 - Cada aviso del análisis de seguridad que se acepta lleva su motivo escrito
   junto al recurso.
 - El pipeline busca secretos en todo el historial de git con gitleaks.
+- Dependabot propone cada semana las versiones nuevas de las acciones de
+  GitHub y de los proveedores de Terraform, y cada propuesta pasa el pipeline.
+
+## Licencia
+
+[MIT](LICENSE): se puede usar, copiar y modificar citando el origen.

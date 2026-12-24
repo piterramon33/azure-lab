@@ -118,6 +118,23 @@ jobs:
       - name: Revisar todos los proyectos
         run: tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
 
+  # El script que se usa en local (scripts/check.sh) tiene que seguir
+  # funcionando: se pasa entero en cada cambio.
+  local-script:
+    name: Script de comprobación local
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - name: Ejecutar scripts/check.sh
+        run: ./scripts/check.sh
+
   # Busca contraseñas, claves y tokens en todo el historial de git, no solo
   # en el último cambio: un secreto borrado sigue en los commits antiguos.
   secrets:

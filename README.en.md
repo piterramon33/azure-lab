@@ -79,9 +79,23 @@ tests could not see:
 - Terraform 1.9 or later.
 - Azure CLI and a subscription, only to deploy.
 
-## Check a project without Azure
+## Check without Azure
 
-Inside the project folder:
+The whole repository with one command, from the root (on Windows, from Git
+Bash). It runs the same checks as the GitHub pipeline; tflint, checkov and
+gitleaks only if they are installed:
+
+```bash
+./scripts/check.sh
+```
+
+Only some projects:
+
+```bash
+./scripts/check.sh 03-backup-dr 08-monitoring-cost
+```
+
+Or by hand, inside a project folder:
 
 ```bash
 terraform init -backend=false
@@ -103,3 +117,9 @@ terraform test
 - Every security-scan finding that is accepted has its reason written next
   to the resource.
 - CI scans the whole git history for secrets with gitleaks.
+- Dependabot proposes new versions of the GitHub actions and Terraform
+  providers every week, and each proposal goes through the pipeline.
+
+## Licence
+
+[MIT](LICENSE): free to use, copy and modify with attribution.

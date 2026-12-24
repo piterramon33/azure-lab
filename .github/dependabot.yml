@@ -1,0 +1,31 @@
+# Dependabot abre pull requests cuando salen versiones nuevas. Cada PR pasa
+# por el pipeline de CI antes de poder entrar en main.
+version: 2
+updates:
+  # Acciones de GitHub usadas en los workflows (checkout, setup-terraform...).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      acciones:
+        patterns: ["*"]
+
+  # Proveedores de Terraform (azurerm, azuread, tls): actualiza los
+  # .terraform.lock.hcl de todos los proyectos en un solo PR.
+  - package-ecosystem: terraform
+    directories:
+      - /01-ha-webapp-zones
+      - /02-static-site-frontdoor
+      - /03-backup-dr
+      - /04-vnet-2tier-bastion
+      - /05-aks-production
+      - /06-entra-id-pim
+      - /07-hub-spoke-hybrid
+      - /08-monitoring-cost
+      - /09-landing-zone
+    schedule:
+      interval: weekly
+    groups:
+      proveedores:
+        patterns: ["*"]
